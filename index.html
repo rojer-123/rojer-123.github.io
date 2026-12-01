@@ -238,16 +238,25 @@ var DATA = [
     section: "resource",
     nameEn: "Self-Repair & Inspection Videos",
     nameZh: "自维修检测视频专区",
-    descEn: "Dedicated section for official self-repair and inspection videos. Videos will be added once the list is provided.",
-    descZh: "官方自维修与检测视频的独立专区。视频清单到位后即在此发布。",
+    descEn: "ZT3 error-code inspection videos - Error 14 / 15 / 16, five languages, playable online.",
+    descZh: "ZT3 故障码检测视频 - 14 / 15 / 16 号报警，五语种，支持在线播放与下载。",
     emptyEn: "Section ready - video links will be published here once the video list is provided.",
     emptyZh: "版块已建好 - 视频清单到位后即在此发布链接。",
     groups: [
       {
         titleEn: "SELF-REPAIR & INSPECTION VIDEOS",
         titleZh: "自维修检测视频",
-        // 后续把视频条目加进 docs 数组即可自动显示为卡片（沿用其它版块的结构）
-        docs: []
+        // 后续继续往 docs 数组追加条目即可自动显示为卡片
+        docs: [
+          {
+            badge: "ZT3",
+            titleEn: "ZT3 Error 14 / 15 / 16 Inspection Videos",
+            titleZh: "ZT3 14 / 15 / 16 号报警检测视频",
+            descEn: "15 clips - EN / 中文 / DE / FR / ES - inline player, download, mobile friendly",
+            descZh: "15 段视频 - 英 / 中 / 德 / 法 / 西 - 在线播放、下载、适配手机端",
+            href: "self-repair-videos/"
+          }
+        ]
       }
     ]
   }
