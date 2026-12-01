@@ -27,8 +27,10 @@ a{color:inherit;text-decoration:none}
 .crumb:hover{color:#fff}
 .view-title{font-size:20px;line-height:1.35;margin:6px 0 22px}
 .code-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.code-card{display:flex;align-items:center;gap:14px;min-height:118px;padding:18px;background:#12263c;border:1px solid #1f3a57;border-radius:15px;transition:border-color .15s,transform .15s}
+.code-card{display:flex;flex-direction:column;align-items:stretch;overflow:hidden;background:#12263c;border:1px solid #1f3a57;border-radius:15px;transition:border-color .15s,transform .15s}
 .code-card:hover{border-color:#1677ff;transform:translateY(-2px)}
+.code-thumb{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0a1929;border-bottom:1px solid #1f3a57}
+.cc-body{display:flex;align-items:center;gap:14px;min-height:118px;padding:16px 18px}
 .code-card .num{flex:none;width:62px;height:62px;border-radius:14px;background:linear-gradient(135deg,#1677ff,#26c6da);display:grid;place-items:center;font-size:25px;font-weight:800;color:#fff}
 .code-card .cc-meta{display:flex;flex-direction:column;gap:7px;min-width:0}
 .code-card .cc-meta b{font-size:14.5px;line-height:1.35}
@@ -69,7 +71,7 @@ a{color:inherit;text-decoration:none}
   .stat{flex:1;min-width:100px;padding:10px 12px}
   .stat b{font-size:17px}
   .code-grid,.lang-grid{grid-template-columns:1fr}
-  .code-card{min-height:96px;padding:14px}
+  .cc-body{min-height:96px;padding:14px}
   .code-card .num{width:52px;height:52px;font-size:21px}
   .lang-card{min-height:74px;padding:12px 14px}
   .actions .btn{flex:1;min-width:140px}
@@ -112,7 +114,7 @@ var I = {
   pickCode:{en:"SELECT AN ERROR CODE",zh:"选择报警代码"},
   pickLang:{en:"CHOOSE VIDEO LANGUAGE",zh:"选择视频语种"},
   chooseLang:{en:"Choose video language",zh:"选择视频语种"},
-  inspection:{en:"Inspection video",zh:"检测视频"},
+  inspection:{en:"Troubleshooting video",zh:"排障视频"},
   clipsInfo:{en:"ZT3 &#183; 5 languages &#183; 5 clips",zh:"ZT3 &#183; 五语种 &#183; 5 段视频"},
   codeHint:{en:"Each card opens the language picker for that error code. Each language has its own clip.",zh:"点击报警代码卡片进入该故障码的语种选择页，每个语种对应一段独立视频。"},
   langHint:{en:"Pick a language to load its clip. You can switch language at any time from the player.",zh:"选择语种后即载入对应视频；播放页可随时返回更换语种。"},
@@ -127,6 +129,7 @@ function T(k){ return I[k][LANG]; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 function codeLabel(c){ return LANG==="zh"?CODES[c].zh:CODES[c].en; }
+function cardTitle(c){ return LANG==="zh" ? CODES[c].zh+"排障视频" : CODES[c].en+" Troubleshooting Video"; }
 function langLabel(k){ return LANG==="zh"?LANGS[k].zh:LANGS[k].en; }
 function src(c,k){ return "videos/" + c + "-" + k + ".mp4"; }
 function q(c,k){
@@ -157,8 +160,9 @@ function renderHome(){
     + Object.keys(CODES).map(function(c){
         var n = c.replace("err","");
         return '<a class="code-card" data-code-card="'+c+'" href="'+esc(q(c,null))+'" data-go="'+esc(q(c,null))+'">'
-          + '<span class="num">'+n+'</span><span class="cc-meta"><b>'+esc(codeLabel(c))+' &#183; '+T("inspection")+'</b>'
-          + '<span>'+T("clipsInfo")+'</span></span><span class="arrow">&#8250;</span></a>';
+          + '<img class="code-thumb" src="thumbs/'+c+'.jpg" alt="'+esc(codeLabel(c))+' '+T("inspection")+'" loading="lazy">'
+          + '<span class="cc-body"><span class="num">'+n+'</span><span class="cc-meta"><b>'+esc(cardTitle(c))+'</b>'
+          + '<span>'+T("clipsInfo")+'</span></span><span class="arrow">&#8250;</span></span></a>';
       }).join("")
     + '</div><p class="hint">'+T("codeHint")+'</p>';
 }
@@ -183,7 +187,7 @@ function renderPlay(){
   return '<a class="crumb" href="'+esc(q(null,null))+'" data-go="'+esc(q(null,null))+'">'+T("allCodes")+'</a>'
     + '<a class="crumb" href="'+esc(q(CODE,null))+'" data-go="'+esc(q(CODE,null))+'">'+T("changeLang")+'</a>'
     + '<h2 class="view-title">'+esc(title)+'</h2>'
-    + '<div class="card"><div class="card-head"><h3>'+esc(codeLabel(CODE))+' &#183; '+T("inspection")+'</h3>'
+    + '<div class="card"><div class="card-head"><h3>'+esc(cardTitle(CODE))+'</h3>'
     + '<span class="sub" data-sub>ZT3 &#183; '+esc(d.duration)+' &#183; 1920x1080 &#183; '+esc(langLabel(VLANG))+'</span></div>'
     + '<div class="player-wrap" data-wrap="'+CODE+'">'
     + '<video class="player" controls playsinline preload="metadata" data-code="'+CODE+'" src="'+esc(file)+'"></video>'
