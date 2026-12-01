@@ -60,6 +60,18 @@ body{font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;bac
 }
 @media (min-width:721px){ .menu-btn{display:none} }
 .menu-btn{align-items:center;justify-content:center;width:40px;height:40px;flex:none;border-radius:10px;border:1px solid #1f3a57;background:#12263c;color:#c3d4e2;font-size:17px;cursor:pointer;font-family:inherit}
+/* 资源专区：报警代码横排卡片（与视频专区首页同款） */
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.vcard{display:flex;align-items:center;gap:12px;min-height:104px;padding:14px;background:#12263c;border:1px solid #1f3a57;border-radius:15px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+.vcard:hover{transform:translateY(-2px);border-color:#1677ff}
+.vcard .vnum{flex:none;width:54px;height:54px;border-radius:13px;background:linear-gradient(135deg,#1677ff,#26c6da);display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
+.vcard .vmeta{display:flex;flex-direction:column;gap:7px;min-width:0}
+.vcard .vmeta b{font-size:13.5px;line-height:1.35}
+.vcard .vmeta span{font-size:11px;color:#8ba3b9}
+.vcard .varrow{margin-left:auto;font-size:22px;color:#5f7f9d;flex:none}
+.vhint{font-size:11.5px;color:#6b8199;margin:12px 2px 0;line-height:1.7}
+@media (max-width:1000px){ .vgrid{grid-template-columns:1fr} }
+@media (max-width:720px){ .vcard{min-height:96px;padding:12px} .vcard .vnum{width:50px;height:50px;font-size:20px} }
 </style>
 </head>
 <body>
@@ -246,30 +258,33 @@ var DATA = [
       {
         titleEn: "SELF-REPAIR & INSPECTION VIDEOS",
         titleZh: "自维修检测视频",
+        layout: "cards",
+        hintEn: "Each card opens the language picker for that error code. Each language has its own clip.",
+        hintZh: "点击报警代码卡片进入该故障码的语种选择页，每个语种对应一段独立视频。",
         // 按报警代码分卡片；点击后进入视频专区的语种选择页
         docs: [
           {
             badge: "14",
-            titleEn: "ZT3 Error 14 - Inspection Video",
-            titleZh: "ZT3 14 号报警 - 检测视频",
-            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
-            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            titleEn: "Error 14 · Inspection video",
+            titleZh: "14 号报警 · 检测视频",
+            descEn: "ZT3 · 5 languages · 5 clips",
+            descZh: "ZT3 · 五语种 · 5 段视频",
             href: "self-repair-videos/?code=err14"
           },
           {
             badge: "15",
-            titleEn: "ZT3 Error 15 - Inspection Video",
-            titleZh: "ZT3 15 号报警 - 检测视频",
-            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
-            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            titleEn: "Error 15 · Inspection video",
+            titleZh: "15 号报警 · 检测视频",
+            descEn: "ZT3 · 5 languages · 5 clips",
+            descZh: "ZT3 · 五语种 · 5 段视频",
             href: "self-repair-videos/?code=err15"
           },
           {
             badge: "16",
-            titleEn: "ZT3 Error 16 - Inspection Video",
-            titleZh: "ZT3 16 号报警 - 检测视频",
-            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
-            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            titleEn: "Error 16 · Inspection video",
+            titleZh: "16 号报警 · 检测视频",
+            descEn: "ZT3 · 5 languages · 5 clips",
+            descZh: "ZT3 · 五语种 · 5 段视频",
             href: "self-repair-videos/?code=err16"
           }
         ]
@@ -316,16 +331,35 @@ function renderContent() {
     h.className = "group-title";
     h.textContent = t(g, "title");
     wrap.appendChild(h);
+    var isCards = g.layout === "cards";
+    var holder = wrap;
+    if (isCards) {
+      holder = document.createElement("div");
+      holder.className = "vgrid";
+      wrap.appendChild(holder);
+    }
     g.docs.forEach(function (d) {
       var a = document.createElement("a");
-      a.className = "doc";
       a.href = d.href;
       a.target = "_blank";
       a.rel = "noopener";
-      a.innerHTML = '<span class="badge">' + d.badge + '</span><span class="meta"><h3>' +
-        t(d, "title") + '</h3><span>' + t(d, "desc") + '</span></span><span class="arrow">›</span>';
-      wrap.appendChild(a);
+      if (isCards) {
+        a.className = "vcard";
+        a.innerHTML = '<span class="vnum">' + d.badge + '</span><span class="vmeta"><b>' +
+          t(d, "title") + '</b><span>' + t(d, "desc") + '</span></span><span class="varrow">›</span>';
+      } else {
+        a.className = "doc";
+        a.innerHTML = '<span class="badge">' + d.badge + '</span><span class="meta"><h3>' +
+          t(d, "title") + '</h3><span>' + t(d, "desc") + '</span></span><span class="arrow">›</span>';
+      }
+      holder.appendChild(a);
     });
+    if (isCards && g.hintEn) {
+      var vh = document.createElement("div");
+      vh.className = "vhint";
+      vh.textContent = t(g, "hint");
+      wrap.appendChild(vh);
+    }
     box.appendChild(wrap);
   });
   if (!box.children.length) {
