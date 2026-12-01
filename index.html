@@ -238,23 +238,39 @@ var DATA = [
     section: "resource",
     nameEn: "Self-Repair & Inspection Videos",
     nameZh: "自维修检测视频专区",
-    descEn: "ZT3 error-code inspection videos - Error 14 / 15 / 16, five languages, playable online.",
-    descZh: "ZT3 故障码检测视频 - 14 / 15 / 16 号报警，五语种，支持在线播放与下载。",
+    descEn: "ZT3 error-code inspection videos - pick Error 14 / 15 / 16, then choose a language to watch.",
+    descZh: "ZT3 故障码检测视频 - 先选 14 / 15 / 16 号报警，再选择语种观看。",
     emptyEn: "Section ready - video links will be published here once the video list is provided.",
     emptyZh: "版块已建好 - 视频清单到位后即在此发布链接。",
     groups: [
       {
         titleEn: "SELF-REPAIR & INSPECTION VIDEOS",
         titleZh: "自维修检测视频",
-        // 后续继续往 docs 数组追加条目即可自动显示为卡片
+        // 按报警代码分卡片；点击后进入视频专区的语种选择页
         docs: [
           {
-            badge: "ZT3",
-            titleEn: "ZT3 Error 14 / 15 / 16 Inspection Videos",
-            titleZh: "ZT3 14 / 15 / 16 号报警检测视频",
-            descEn: "15 clips - EN / 中文 / DE / FR / ES - inline player, download, mobile friendly",
-            descZh: "15 段视频 - 英 / 中 / 德 / 法 / 西 - 在线播放、下载、适配手机端",
-            href: "self-repair-videos/"
+            badge: "14",
+            titleEn: "ZT3 Error 14 - Inspection Video",
+            titleZh: "ZT3 14 号报警 - 检测视频",
+            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
+            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            href: "self-repair-videos/?code=err14"
+          },
+          {
+            badge: "15",
+            titleEn: "ZT3 Error 15 - Inspection Video",
+            titleZh: "ZT3 15 号报警 - 检测视频",
+            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
+            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            href: "self-repair-videos/?code=err15"
+          },
+          {
+            badge: "16",
+            titleEn: "ZT3 Error 16 - Inspection Video",
+            titleZh: "ZT3 16 号报警 - 检测视频",
+            descEn: "Open to choose a language (EN / 中文 / DE / FR / ES), then play or download",
+            descZh: "点进去选择语种（英 / 中 / 德 / 法 / 西），再播放或下载",
+            href: "self-repair-videos/?code=err16"
           }
         ]
       }
