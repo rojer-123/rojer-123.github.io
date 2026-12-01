@@ -34,8 +34,14 @@ a{color:inherit}
 .card-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .card-head h2{font-size:17px}
 .card-head .sub{font-size:11.5px;color:#7d95ab}
-.player{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block;outline:1px solid #1f3a57}
-video::-webkit-media-controls{filter:invert(.88) hue-rotate(170deg)}
+.player-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;outline:1px solid #1f3a57}
+.player{width:100%;height:100%;display:block;background:#000}
+.poster{position:absolute;inset:0;width:100%;height:100%;border:0;background:radial-gradient(circle at 50% 42%,#16324e 0%,#0a1929 78%);color:#e8f0f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;font-family:inherit;text-align:center;padding:12px}
+.poster .ring{width:66px;height:66px;border-radius:50%;border:2px solid #26c6da;background:#1677ff22;display:grid;place-items:center;font-size:23px;color:#fff;padding-left:4px}
+.poster:hover .ring{background:#1677ff55}
+.poster .pt{font-size:16px;font-weight:600}
+.poster .ps{font-size:12px;color:#8ba3b9}
+.player-wrap.is-playing .poster{display:none}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #26405a;background:#0d2033;color:#c3d4e2;font-size:12.5px;text-decoration:none;font-family:inherit;cursor:pointer}
 .btn:hover{border-color:#1677ff;color:#fff}
@@ -90,6 +96,7 @@ var I = {
   open:{en:"Open in new tab",zh:"在新标签打开"},
   download:{en:"Download MP4",zh:"下载 MP4"},
   duration:{en:"Duration",zh:"时长"},
+  clickPlay:{en:"Click to play",zh:"点击播放"},
   nowPlaying:{en:"Now playing",zh:"当前语种"}
 };
 function t(k){ return I[k][LANG]; }
@@ -126,6 +133,10 @@ function applyLang(){
     var d = CLIPS[e.getAttribute("data-size")][VLANG];
     e.textContent = d.size_mb + " MB · H.264";
   });
+  document.querySelectorAll("[data-poster-sub]").forEach(function(e){
+    var d = CLIPS[e.getAttribute("data-poster-sub")][VLANG];
+    e.textContent = t("clickPlay") + " · " + d.duration;
+  });
 }
 
 function renderList(){
@@ -137,8 +148,13 @@ function renderList(){
     return '<section class="group" id="'+code+'"><div class="card">'
       + '<div class="card-head"><h2>'+esc(title)+'</h2>'
       + '<span class="sub" data-sub="'+code+'">ZT3 · '+esc(d.duration)+' · 1920x1080 · '+esc(LANG==="zh"?LANGS[VLANG].zh:LANGS[VLANG].en)+'</span></div>'
+      + '<div class="player-wrap" data-wrap="'+code+'">'
       + '<video class="player" controls playsinline preload="metadata" data-code="'+code+'" '
       + 'src="'+esc(src(code,VLANG))+'"></video>'
+      + '<button class="poster" type="button" data-poster="'+code+'">'
+      + '<span class="ring">&#9654;</span><span class="pt">'+esc(title)+'</span>'
+      + '<span class="ps" data-poster-sub="'+code+'">'+esc(t("clickPlay"))+' · '+esc(d.duration)+'</span>'
+      + '</button></div>'
       + '<div class="actions">'
       + '<button class="btn primary" type="button" data-play="'+code+'">&#9654; '+esc(t("play"))+'</button>'
       + '<a class="btn" data-code="'+code+'" href="'+esc(src(code,VLANG))+'" target="_blank" rel="noopener">'+esc(t("open"))+' &#8599;</a>'
@@ -146,10 +162,24 @@ function renderList(){
       + '<span class="tag" data-size="'+code+'">'+esc(d.size_mb)+' MB · H.264</span>'
       + '</div></div></section>';
   }).join("");
+  function reveal(code){
+    var w = box.querySelector('[data-wrap="'+code+'"]');
+    if (w) w.classList.add("is-playing");
+  }
   Array.prototype.forEach.call(box.querySelectorAll("[data-play]"), function(b){
     b.onclick = function(){
-      var v = box.querySelector('video[data-code="'+b.getAttribute("data-play")+'"]');
-      if (v.paused) v.play(); else v.pause();
+      var code = b.getAttribute("data-play");
+      var v = box.querySelector('video[data-code="'+code+'"]');
+      reveal(code);
+      if (v.paused) v.play().catch(function(){}); else v.pause();
+    };
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-poster]"), function(b){
+    b.onclick = function(){
+      var code = b.getAttribute("data-poster");
+      var v = box.querySelector('video[data-code="'+code+'"]');
+      reveal(code);
+      v.play().catch(function(){});
     };
   });
   applyLang();
