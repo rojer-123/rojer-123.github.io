@@ -23,6 +23,7 @@ body{font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;bac
 .series.active{background:#12263c;border-color:#1677ff;color:#fff}
 .series .dot{width:8px;height:8px;border-radius:50%;background:#26c6da;flex:none}
 .series.active .dot{background:#1677ff;box-shadow:0 0 0 3px #1677ff33}
+.series.series-res.active .dot{background:#ff9f1c;box-shadow:0 0 0 3px #ff9f1c33}
 .series .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 
 /* 右侧资料列表 */
@@ -79,6 +80,8 @@ body{font-family:"Segoe UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;bac
   <nav class="sidebar" id="sidebar">
     <div class="side-title" data-en="PRODUCT SERIES" data-zh="产品系列">PRODUCT SERIES</div>
     <div id="seriesList"></div>
+    <div class="side-title" data-en="RESOURCE SECTIONS" data-zh="资源专区" style="margin-top:16px;border-top:1px solid #1c3247;padding-top:16px">RESOURCE SECTIONS</div>
+    <div id="resourceList"></div>
   </nav>
 
   <main class="content">
@@ -229,6 +232,24 @@ var DATA = [
         docs: []
       }
     ]
+  },
+  {
+    id: "videos",
+    section: "resource",
+    nameEn: "Self-Repair & Inspection Videos",
+    nameZh: "自维修检测视频专区",
+    descEn: "Dedicated section for official self-repair and inspection videos. Videos will be added once the list is provided.",
+    descZh: "官方自维修与检测视频的独立专区。视频清单到位后即在此发布。",
+    emptyEn: "Section ready - video links will be published here once the video list is provided.",
+    emptyZh: "版块已建好 - 视频清单到位后即在此发布链接。",
+    groups: [
+      {
+        titleEn: "SELF-REPAIR & INSPECTION VIDEOS",
+        titleZh: "自维修检测视频",
+        // 后续把视频条目加进 docs 数组即可自动显示为卡片（沿用其它版块的结构）
+        docs: []
+      }
+    ]
   }
 ];
 
@@ -239,14 +260,18 @@ function t(node, key) { return node[LANG === "zh" ? key + "Zh" : key + "En"]; }
 
 function renderSeries() {
   var box = document.getElementById("seriesList");
+  var res = document.getElementById("resourceList");
   box.innerHTML = "";
+  if (res) res.innerHTML = "";
   DATA.forEach(function (s) {
+    var isRes = s.section === "resource";
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "series" + (s.id === CURRENT ? " active" : "");
+    b.className = "series" + (isRes ? " series-res" : "") + (s.id === CURRENT ? " active" : "");
     b.onclick = function () { selectSeries(s.id); };
-    b.innerHTML = '<span class="dot"></span><span class="txt"><span>' + t(s, "name") + '</span></span>';
-    box.appendChild(b);
+    var dot = isRes ? '<span class="dot" style="background:#ff9f1c"></span>' : '<span class="dot"></span>';
+    b.innerHTML = dot + '<span class="txt"><span>' + t(s, "name") + '</span></span>';
+    (isRes && res ? res : box).appendChild(b);
   });
 }
 
@@ -279,8 +304,10 @@ function renderContent() {
     box.appendChild(wrap);
   });
   if (!box.children.length) {
-    box.innerHTML = '<div class="empty">' +
-      (LANG === "zh" ? "该系列暂无资料。" : "No documents available for this series yet.") + '</div>';
+    var msg = s.emptyEn
+      ? (LANG === "zh" ? s.emptyZh : s.emptyEn)
+      : (LANG === "zh" ? "该系列暂无资料。" : "No documents available for this series yet.");
+    box.innerHTML = '<div class="empty">' + msg + '</div>';
   }
 }
 
