@@ -1005,7 +1005,21 @@ section[id],.manual-section[id],.diagnosis-section[id],.fault[id],.faq-case[id],
 }
 </style>
 
-</head>
+<style id="flow-title-visibility">
+/* 诊断流程步骤标题可见性修复 2026-12-02
+   母版 CSS 的 .step-head span{color:#fff!important} 本意是给步骤序号圆点配白字，
+   但 <div class="step-head"><b> 内的多语标题也是 span，被一并染成白色；
+   过程框是白底，标题默认完全不可见，只有鼠标选中（蓝底白字）时才显形。
+   这里只精确恢复流程图中步骤标题层的颜色，不动序号圆点等深色背景上本应为白字的元素。 */
+.flow-svg .step-head b,
+.flow-svg .step-head b span,
+.flow-svg .step-head b span[class*="lang-"],
+#diagnosis .flow-svg .step-head b,
+#diagnosis .flow-svg .step-head b span{
+  color:#1f2937!important;
+  -webkit-text-fill-color:#1f2937!important;
+}
+</style></head>
 <body><a id="top"></a><div class="app"><aside class="sidebar" id="sidebar"><div class="brand"><div class="brand-mark"><div class="brand-logo">G3</div><div><h1><span class="lang-zh">G3 荷兰版 维修与诊断手册</span><span class="lang-en">G3 Netherlands Service and Diagnostic Manual</span></h1><p>SERVICE MANUAL</p></div></div></div>
 <div aria-label="Language" class="language-switch" role="group">
 <button class="lang-btn active" data-lang="zh" type="button"><span class="lang-zh">中文</span><span class="lang-en">Chinese</span></button>
