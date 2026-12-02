@@ -37,13 +37,23 @@ a{color:inherit;text-decoration:none}
 .code-card .cc-meta span{font-size:11.5px;color:#8ba3b9}
 .code-card .arrow{margin-left:auto;font-size:26px;color:#5f7f9d;flex:none}
 .lang-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.lang-card{display:flex;align-items:center;gap:12px;min-height:84px;padding:16px 18px;background:#12263c;border:1px solid #1f3a57;border-radius:14px;transition:border-color .15s,transform .15s}
-.lang-card:hover{border-color:#1677ff;transform:translateY(-2px)}
+.lang-cell{display:flex;flex-direction:column;overflow:hidden;background:#12263c;border:1px solid #1f3a57;border-radius:14px;transition:border-color .15s,transform .15s}
+.lang-cell:hover{border-color:#1677ff;transform:translateY(-2px)}
+.lang-card{display:flex;align-items:center;gap:12px;min-height:84px;padding:16px 18px;flex:1}
 .lang-card .flag{flex:none;width:44px;height:44px;border-radius:11px;background:#1677ff22;border:1px solid #26405a;display:grid;place-items:center;font-size:11px;font-weight:700;color:#26c6da;letter-spacing:.5px}
 .lang-card .lc-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
 .lang-card .lc-name{font-size:15px;font-weight:600}
 .lang-card .lc-sub{font-size:11.5px;color:#8ba3b9}
 .lang-card .arrow{margin-left:auto;font-size:24px;color:#5f7f9d;flex:none}
+.share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-top:1px solid #1f3a57;background:#0d2033;color:#9fc4e8;font-size:12px;font-family:inherit;cursor:pointer;letter-spacing:.2px}
+.share svg{flex:none}
+.share:hover{background:#1677ff26;color:#fff}
+.share.copied{background:#0f3b2e;color:#8ce7bd}
+.share-play{gap:8px}
+.share-play svg{flex:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);background:#0f3b2e;color:#d6f7e9;border:1px solid #1e6f52;border-radius:12px;padding:12px 16px;font-size:12.5px;line-height:1.5;box-shadow:0 10px 30px #0009;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50;width:min(92vw,520px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast input{pointer-events:auto;width:100%;margin-top:8px;padding:7px 9px;border-radius:7px;border:1px solid #2a6b53;background:#0a1929;color:#bfe8d5;font-size:11px;font-family:inherit;text-align:center}
 .hint{font-size:11.5px;color:#6b8199;margin:14px 2px 0;line-height:1.7}
 .card{background:#12263c;border:1px solid #1f3a57;border-radius:15px;padding:18px}
 .card-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -74,6 +84,7 @@ a{color:inherit;text-decoration:none}
   .cc-body{min-height:96px;padding:14px}
   .code-card .num{width:52px;height:52px;font-size:21px}
   .lang-card{min-height:74px;padding:12px 14px}
+  .share{min-height:48px}
   .actions .btn{flex:1;min-width:140px}
   .view-title{font-size:18px}
 }
@@ -101,6 +112,7 @@ a{color:inherit;text-decoration:none}
     <div data-en="Videos can be played inline or downloaded as MP4. To add more clips, send the files to the portal administrator." data-zh="视频可在线播放或下载 MP4。需要新增视频，请把文件发给平台管理员。">Videos can be played inline or downloaded as MP4. To add more clips, send the files to the portal administrator.</div>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 var CLIPS = {"err14":{"cn":{"duration":"01:25","size_mb":7.18,"codec":"avc1"},"de":{"duration":"02:04","size_mb":10.19,"codec":"avc1"},"en":{"duration":"01:29","size_mb":7.53,"codec":"avc1"},"es":{"duration":"01:45","size_mb":8.64,"codec":"avc1"},"fr":{"duration":"01:44","size_mb":8.74,"codec":"avc1"}},"err15":{"cn":{"duration":"01:14","size_mb":6.41,"codec":"avc1"},"de":{"duration":"01:42","size_mb":8.37,"codec":"avc1"},"en":{"duration":"01:18","size_mb":6.7,"codec":"avc1"},"es":{"duration":"01:28","size_mb":7.45,"codec":"avc1"},"fr":{"duration":"01:24","size_mb":7.08,"codec":"avc1"}},"err16":{"cn":{"duration":"01:14","size_mb":6.4,"codec":"avc1"},"de":{"duration":"01:43","size_mb":8.37,"codec":"avc1"},"en":{"duration":"01:18","size_mb":6.69,"codec":"avc1"},"es":{"duration":"01:30","size_mb":7.62,"codec":"avc1"},"fr":{"duration":"01:24","size_mb":7.09,"codec":"avc1"}}};
 var LANGS = {"en":{"en":"English","zh":"英语"},"cn":{"en":"Chinese","zh":"中文"},"de":{"en":"German","zh":"德语"},"fr":{"en":"French","zh":"法语"},"es":{"en":"Spanish","zh":"西班牙语"}};
@@ -117,13 +129,17 @@ var I = {
   inspection:{en:"Troubleshooting video",zh:"排障视频"},
   clipsInfo:{en:"ZT3 &#183; 5 languages &#183; 5 clips",zh:"ZT3 &#183; 五语种 &#183; 5 段视频"},
   codeHint:{en:"Each card opens the language picker for that error code. Each language has its own clip.",zh:"点击报警代码卡片进入该故障码的语种选择页，每个语种对应一段独立视频。"},
-  langHint:{en:"Pick a language to load its clip. You can switch language at any time from the player.",zh:"选择语种后即载入对应视频；播放页可随时返回更换语种。"},
+  langHint:{en:"Pick a language to play its clip, or use the button on each card to copy that language's direct share link and send it to the customer.",zh:"点击语种卡片进入播放页；也可直接点每张卡下方的按钮，复制该语种的分享链接发给用户自行查看。"},
   clickPlay:{en:"Click to play",zh:"点击播放"},
   play:{en:"Play / pause",zh:"播放 / 暂停"},
   open:{en:"Open in new tab",zh:"在新标签打开"},
   download:{en:"Download MP4",zh:"下载 MP4"},
   again:{en:"Choose another language",zh:"选择其他语种"},
-  nowWatching:{en:"Now watching",zh:"当前播放"}
+  nowWatching:{en:"Now watching",zh:"当前播放"},
+  sharePlay:{en:"Copy share link",zh:"复制分享链接"},
+  copied:{en:"Link copied",zh:"已复制"},
+  toastOk:{en:"Share link copied - paste it straight into your reply to the customer.",zh:"分享链接已复制，可直接粘贴发给用户。"},
+  toastManual:{en:"Auto-copy was blocked. Select and copy the link below:",zh:"自动复制被拦截，请手动选中并复制下方链接："}
 };
 function T(k){ return I[k][LANG]; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -135,6 +151,56 @@ function src(c,k){ return "videos/" + c + "-" + k + ".mp4"; }
 function q(c,k){
   if(!c) return "?";
   return "?code=" + c + (k ? "&lang=" + k : "");
+}
+var CANON = "https://rojer-123.github.io/self-repair-videos/";
+var LINK_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+function shareLabel(k){ return LANG==="zh" ? "复制"+LANGS[k].zh+"链接" : "Copy "+LANGS[k].en+" link"; }
+function shareURL(c,k){
+  var base = (location.protocol==="http:" || location.protocol==="https:")
+    ? location.origin + location.pathname : CANON;
+  return base + q(c,k);
+}
+var toastTimer = null;
+function showToast(msg, url){
+  var el = document.getElementById("toast");
+  if(!el) return;
+  el.innerHTML = '<span>'+esc(msg)+'</span>'
+    + (url ? '<input type="text" readonly value="'+esc(url)+'">' : '');
+  el.classList.add("show");
+  var ip = el.querySelector("input");
+  if(ip){ try { ip.focus(); ip.select(); } catch(e){} }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 6500);
+}
+function copyShare(btn){
+  var parts = (btn.getAttribute("data-share")||"").split("|");
+  var url = shareURL(parts[0], parts[1]);
+  var label = btn.getAttribute("data-label") || T("sharePlay");
+  function done(){
+    btn.classList.add("copied");
+    btn.innerHTML = LINK_ICON + '<span>'+esc(T("copied"))+' &#10003;</span>';
+    showToast(T("toastOk"), url);
+    setTimeout(function(){
+      btn.classList.remove("copied");
+      btn.innerHTML = LINK_ICON + '<span>'+esc(label)+'</span>';
+    }, 2400);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = url; ta.setAttribute("readonly","");
+    ta.style.cssText = "position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { ta.setSelectionRange(0, url.length); } catch(e){}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done(); else showToast(T("toastManual"), url);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+    try { navigator.clipboard.writeText(url).then(done, fallback); }
+    catch(e){ fallback(); }
+  } else fallback();
 }
 function readURL(){
   var s = new URLSearchParams(location.search || "");
@@ -172,11 +238,16 @@ function renderSelect(){
     + '<div class="section-label">'+T("pickLang")+'</div><div class="lang-grid">'
     + Object.keys(LANGS).map(function(k){
         var d = CLIPS[CODE][k];
-        return '<a class="lang-card" data-lang-card="'+k+'" href="'+esc(q(CODE,k))+'" data-go="'+esc(q(CODE,k))+'">'
+        var lbl = shareLabel(k);
+        return '<div class="lang-cell">'
+          + '<a class="lang-card" data-lang-card="'+k+'" href="'+esc(q(CODE,k))+'" data-go="'+esc(q(CODE,k))+'">'
           + '<span class="flag">'+esc(k.toUpperCase())+'</span>'
           + '<span class="lc-meta"><span class="lc-name">'+esc(LANG==="zh"?LANGS[k].zh:LANGS[k].en)+'</span>'
           + '<span class="lc-sub">'+esc(d.duration)+' &#183; '+esc(d.size_mb)+' MB</span></span>'
-          + '<span class="arrow">&#8250;</span></a>';
+          + '<span class="arrow">&#8250;</span></a>'
+          + '<button class="share" type="button" data-share="'+CODE+'|'+k+'" '
+          + 'data-label="'+esc(lbl)+'" aria-label="'+esc(lbl)+'">'
+          + LINK_ICON + '<span>'+esc(lbl)+'</span></button></div>';
       }).join("")
     + '</div><p class="hint">'+T("langHint")+'</p>';
 }
@@ -198,12 +269,22 @@ function renderPlay(){
     + '<button class="btn primary" type="button" data-play="'+CODE+'">&#9654; '+T("play")+'</button>'
     + '<a class="btn" data-code="'+CODE+'" href="'+esc(file)+'" target="_blank" rel="noopener">'+T("open")+' &#8599;</a>'
     + '<a class="btn" data-code="'+CODE+'" href="'+esc(file)+'" download>'+T("download")+' &#8595;</a>'
+    + '<button class="btn share-play" type="button" data-share="'+CODE+'|'+VLANG+'" '
+    + 'data-label="'+esc(T("sharePlay"))+'">'+LINK_ICON+T("sharePlay")+'</button>'
     + '<span class="tag" data-size>'+esc(d.size_mb)+' MB &#183; H.264</span>'
     + '</div></div>'
     + '<p class="hint">'+T("nowWatching")+': '+esc(langLabel(VLANG))+' &#183; <a class="crumb" style="margin:0;display:inline" href="'+esc(q(CODE,null))+'" data-go="'+esc(q(CODE,null))+'">'+T("again")+'</a></p>';
 }
 function bindView(){
   var box = document.getElementById("view");
+  Array.prototype.forEach.call(box.querySelectorAll("[data-share]"), function(btn){
+    btn.onclick = function(ev){
+      ev.preventDefault();
+      if(ev.stopPropagation) ev.stopPropagation();
+      copyShare(btn);
+      return false;
+    };
+  });
   Array.prototype.forEach.call(box.querySelectorAll("a[data-go]"), function(a){
     a.onclick = function(ev){
       ev.preventDefault();
